@@ -5,12 +5,14 @@ const CMD_NEXT = "cycle-next";
 const CMD_PREV = "cycle-prev";
 const PENDING_POPUP_TTL_MS = 2500;
 
-const mru = createMruStore();
-const thumbnails = createThumbnailStore();
-
 let popupPort = null;
 let overlayTabId = null;
 let pendingPopup = null;
+
+const mru = createMruStore();
+const thumbnails = createThumbnailStore(chrome, {
+  canCapture: (tabId) => overlayTabId !== tabId,
+});
 
 export const parseHoldModifiers = (shortcut) => {
   if (!shortcut || typeof shortcut !== "string") return [];
@@ -293,6 +295,14 @@ chrome.runtime.onConnect.addListener((port) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.target !== "background") return;
+
+  if (message.type === "overlay-closed") {
+    if (sender?.tab?.id != null && overlayTabId === sender.tab.id) {
+      overlayTabId = null;
+    }
+    sendResponse({ ok: true });
+    return;
+  }
 
   if (message.type === "commit") {
     if (sender?.tab?.id != null && overlayTabId === sender.tab.id) {

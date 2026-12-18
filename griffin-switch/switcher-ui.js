@@ -1,17 +1,6 @@
 (() => {
   if (globalThis.GriffinSwitchUI) return;
 
-  const MONOGRAM_PALETTE = [
-    "#2563eb",
-    "#0891b2",
-    "#059669",
-    "#d97706",
-    "#dc2626",
-    "#7c3aed",
-    "#db2777",
-    "#4f46e5",
-  ];
-
   const formatHostname = (rawUrl) => {
     if (!rawUrl || typeof rawUrl !== "string") return "";
     try {
@@ -34,14 +23,7 @@
     const source = host || tab?.title || "?";
     const match = source.match(/[a-zA-Z0-9]/);
     const letter = match ? match[0].toUpperCase() : "?";
-    let hash = 0;
-    for (let i = 0; i < source.length; i += 1) {
-      hash = (hash * 31 + source.charCodeAt(i)) >>> 0;
-    }
-    return {
-      letter,
-      color: MONOGRAM_PALETTE[hash % MONOGRAM_PALETTE.length],
-    };
+    return { letter };
   };
 
   const getPreviewFallbackLabel = (tab) => {
@@ -106,45 +88,35 @@
     }
 
     .gs-root {
-      --gs-backdrop: rgba(15, 23, 42, 0.34);
-      --gs-panel-bg: rgba(248, 250, 252, 0.90);
-      --gs-panel-border: rgba(15, 23, 42, 0.12);
-      --gs-card-bg: rgba(255, 255, 255, 0.92);
-      --gs-card-hover: rgba(241, 245, 249, 0.98);
-      --gs-preview-bg: #e2e8f0;
-      --gs-text: #0f172a;
-      --gs-muted: #475569;
-      --gs-subtle: #64748b;
-      --gs-accent: #2563eb;
-      --gs-accent-soft: rgba(37, 99, 235, 0.14);
-      --gs-badge-bg: rgba(15, 23, 42, 0.72);
-      --gs-badge-text: #f8fafc;
-      --gs-shadow: 0 24px 64px rgba(15, 23, 42, 0.28), 0 4px 16px rgba(15, 23, 42, 0.12);
-      --gs-scrollbar: rgba(15, 23, 42, 0.22);
+      --bg: #f2f2f0;
+      --surface: #e7e7e4;
+      --ink: #181817;
+      --accent: #181817;
+      --mid: #666662;
+      --line: #c2c2bc;
+      --backdrop: rgba(20, 20, 19, 0.36);
+      --shadow: 0 20px 56px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+      --mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--gs-text);
-      line-height: 1.35;
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     @media (prefers-color-scheme: dark) {
       .gs-root {
-        --gs-backdrop: rgba(2, 6, 23, 0.56);
-        --gs-panel-bg: rgba(15, 23, 42, 0.90);
-        --gs-panel-border: rgba(148, 163, 184, 0.22);
-        --gs-card-bg: rgba(30, 41, 59, 0.90);
-        --gs-card-hover: rgba(51, 65, 85, 0.95);
-        --gs-preview-bg: #0f172a;
-        --gs-text: #f8fafc;
-        --gs-muted: #cbd5e1;
-        --gs-subtle: #94a3b8;
-        --gs-accent: #38bdf8;
-        --gs-accent-soft: rgba(56, 189, 248, 0.18);
-        --gs-badge-bg: rgba(2, 6, 23, 0.78);
-        --gs-badge-text: #f8fafc;
-        --gs-shadow: 0 28px 72px rgba(2, 6, 23, 0.65), 0 4px 20px rgba(2, 6, 23, 0.45);
-        --gs-scrollbar: rgba(148, 163, 184, 0.34);
+        --bg: #141413;
+        --surface: #1e1e1c;
+        --ink: #ecece9;
+        --accent: #ecece9;
+        --mid: #969690;
+        --line: #343430;
+        --backdrop: rgba(0, 0, 0, 0.56);
+        --shadow: 0 24px 64px rgba(0, 0, 0, 0.60), 0 2px 10px rgba(0, 0, 0, 0.36);
       }
     }
 
@@ -156,45 +128,46 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: var(--gs-backdrop);
+      background: var(--backdrop);
       backdrop-filter: blur(4px);
     }
 
     .gs-root.gs-popup {
       width: 640px;
-      max-width: 100vw;
-      background: var(--gs-panel-bg);
+      min-width: 640px;
+      background: var(--bg);
     }
 
     .gs-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
       width: 100%;
+      background: var(--bg);
       outline: none;
     }
 
     .gs-overlay .gs-panel {
+      width: fit-content;
+      min-width: min(480px, 92vw);
       max-width: min(92vw, 1080px);
-      padding: 16px 18px 14px;
-      border-radius: 18px;
-      background: var(--gs-panel-bg);
-      border: 1px solid var(--gs-panel-border);
-      box-shadow: var(--gs-shadow);
-      backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--accent);
+      box-shadow: var(--shadow);
     }
 
     .gs-popup .gs-panel {
-      padding: 14px 14px 12px;
-      max-height: 520px;
+      width: 640px;
+      max-height: 540px;
+      border-top: 2px solid var(--accent);
     }
 
     .gs-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 28px;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
     }
 
     .gs-active-meta {
@@ -206,16 +179,18 @@
     }
 
     .gs-header-badge {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      flex: 0 0 22px;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
       overflow: hidden;
     }
 
@@ -223,20 +198,23 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
+      gap: 1px;
     }
 
     .gs-header-title {
-      font-size: 13.5px;
+      font-family: var(--sans);
+      font-size: 13px;
       font-weight: 600;
-      color: var(--gs-text);
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .gs-header-url {
-      font-size: 11.5px;
-      color: var(--gs-subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--mid);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -244,13 +222,13 @@
 
     .gs-counter {
       flex: 0 0 auto;
-      font-size: 11.5px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 600;
-      color: var(--gs-muted);
-      background: var(--gs-accent-soft);
-      padding: 3px 8px;
-      border-radius: 999px;
+      letter-spacing: 0.1em;
+      color: var(--mid);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .gs-strip {
@@ -258,10 +236,10 @@
       gap: 12px;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 4px 2px 8px;
+      padding: 14px 16px;
       scroll-behavior: smooth;
       scrollbar-width: thin;
-      scrollbar-color: var(--gs-scrollbar) transparent;
+      scrollbar-color: var(--line) transparent;
     }
 
     .gs-popup .gs-strip {
@@ -270,29 +248,29 @@
       gap: 10px;
       overflow-x: hidden;
       overflow-y: auto;
-      max-height: 396px;
-      padding: 4px 2px 6px;
+      max-height: 410px;
+      padding: 12px 14px;
     }
 
     .gs-card {
       appearance: none;
-      border: 2px solid transparent;
-      background: var(--gs-card-bg);
-      border-radius: 12px;
-      padding: 7px;
+      margin: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 8px;
       text-align: left;
       color: inherit;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      transition: transform 90ms ease, border-color 90ms ease, background 90ms ease, box-shadow 90ms ease;
+      gap: 8px;
       outline: none;
+      transition: border-color 80ms ease, background-color 80ms ease;
     }
 
     .gs-overlay .gs-card {
-      flex: 0 0 198px;
-      width: 198px;
+      flex: 0 0 202px;
+      width: 202px;
     }
 
     .gs-popup .gs-card {
@@ -301,23 +279,24 @@
     }
 
     .gs-card:hover {
-      background: var(--gs-card-hover);
+      border-color: var(--mid);
+      background: color-mix(in srgb, var(--ink) 4%, var(--bg));
     }
 
     .gs-card[data-selected="true"] {
-      border-color: var(--gs-accent);
-      background: var(--gs-card-hover);
-      box-shadow: 0 0 0 3px var(--gs-accent-soft);
-      transform: translateY(-1px);
+      border-color: var(--accent);
+      outline: 1px solid var(--accent);
+      outline-offset: -2px;
+      background: color-mix(in srgb, var(--ink) 7%, var(--bg));
     }
 
     .gs-thumb-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      border-radius: 8px;
+      border: 1px solid var(--line);
       overflow: hidden;
-      background: var(--gs-preview-bg);
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -334,7 +313,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       width: 100%;
       height: 100%;
       padding: 10px;
@@ -342,22 +321,27 @@
     }
 
     .gs-fallback-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
     }
 
     .gs-fallback-label {
-      font-size: 10.5px;
+      font-family: var(--mono);
+      font-size: 9.5px;
       font-weight: 500;
-      color: var(--gs-subtle);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid);
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -366,40 +350,44 @@
 
     .gs-pills {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 5px;
+      right: 5px;
       display: flex;
       gap: 4px;
     }
 
     .gs-pill {
-      font-size: 9.5px;
+      font-family: var(--mono);
+      font-size: 9px;
       font-weight: 600;
-      letter-spacing: 0.02em;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: var(--gs-badge-bg);
-      color: var(--gs-badge-text);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
     }
 
     .gs-card-footer {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
 
     .gs-mini-badge {
       width: 16px;
       height: 16px;
-      border-radius: 4px;
       flex: 0 0 16px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
-      font-weight: 700;
-      color: #ffffff;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
       overflow: hidden;
     }
 
@@ -408,20 +396,23 @@
       flex: 1;
       display: flex;
       flex-direction: column;
+      gap: 1px;
     }
 
     .gs-card-title {
+      font-family: var(--sans);
       font-size: 12px;
       font-weight: 600;
-      color: var(--gs-text);
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .gs-card-host {
+      font-family: var(--mono);
       font-size: 10.5px;
-      color: var(--gs-subtle);
+      color: var(--mid);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -432,25 +423,42 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 11px;
-      color: var(--gs-subtle);
-      padding-top: 2px;
+      padding: 9px 16px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid);
     }
 
     .gs-empty {
       padding: 28px 16px;
       text-align: center;
-      font-size: 13px;
-      color: var(--gs-subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid);
       width: 100%;
+      grid-column: 1 / -1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gs-strip {
+        scroll-behavior: auto;
+      }
+
+      .gs-card {
+        transition: none;
+      }
     }
   `;
 
   const makeBadgeElement = (className, tab) => {
     const badge = document.createElement("span");
     badge.className = className;
-    const { letter, color } = getMonogram(tab);
-    badge.style.background = color;
+    const { letter } = getMonogram(tab);
     badge.textContent = letter;
 
     if (typeof tab?.favIconUrl === "string" && tab.favIconUrl.startsWith("data:image/")) {
@@ -463,6 +471,7 @@
       drawDataUrlToCanvas(canvas, tab.favIconUrl).then((ok) => {
         if (!ok) return;
         badge.style.background = "transparent";
+        badge.style.borderColor = "transparent";
         badge.textContent = "";
         badge.appendChild(canvas);
       });
@@ -488,7 +497,7 @@
 
     const container = document.createElement("div");
     container.className = `gs-root gs-${mode}`;
-    container.hidden = true;
+    container.hidden = mode === "overlay";
 
     const panel = document.createElement("div");
     panel.className = "gs-panel";
@@ -589,7 +598,7 @@
       if (tabs.length === 0) {
         const empty = document.createElement("div");
         empty.className = "gs-empty";
-        empty.textContent = "No open tabs in this window.";
+        empty.textContent = "No open tabs in this window";
         strip.appendChild(empty);
         return;
       }
@@ -694,11 +703,8 @@
 
       const nextShortcut = shortcuts?.next || "Alt+Q";
       const prevShortcut = shortcuts?.prev || "Alt+Shift+Q";
-      hintLeft.textContent = `${nextShortcut} / ${prevShortcut} or arrows to cycle`;
-      hintRight.textContent =
-        mode === "overlay"
-          ? "Release modifier · Enter · Esc"
-          : "Release modifier · Enter · Esc";
+      hintLeft.textContent = `${nextShortcut} / ${prevShortcut} · Arrows`;
+      hintRight.textContent = "Release · Enter · Esc";
 
       renderCards();
       container.hidden = false;

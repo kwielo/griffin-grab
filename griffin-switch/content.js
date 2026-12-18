@@ -56,11 +56,20 @@
     }
   };
 
-  const closeOverlay = ({ restoreFocus = true } = {}) => {
+  const closeOverlay = ({ restoreFocus = true, notifyBackground = true } = {}) => {
     if (!controller?.isOpen()) return;
     controller.hide();
     unmountHost();
     activeHoldModifiers = [];
+
+    if (notifyBackground) {
+      chrome.runtime
+        .sendMessage({
+          target: "background",
+          type: "overlay-closed",
+        })
+        .catch(() => {});
+    }
 
     if (restoreFocus && previouslyFocusedEl && typeof previouslyFocusedEl.focus === "function") {
       try {
@@ -73,7 +82,7 @@
   };
 
   const commitTab = (tabId) => {
-    closeOverlay({ restoreFocus: false });
+    closeOverlay({ restoreFocus: false, notifyBackground: false });
     if (tabId == null) return;
     chrome.runtime
       .sendMessage({
@@ -182,7 +191,7 @@
     if (message?.target !== "content") return;
 
     if (message.type === "close") {
-      closeOverlay({ restoreFocus: false });
+      closeOverlay({ restoreFocus: false, notifyBackground: false });
       sendResponse({ ok: true });
       return;
     }

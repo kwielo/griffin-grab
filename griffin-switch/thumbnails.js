@@ -155,6 +155,7 @@ export const createThumbnailStore = (
     minIntervalMs = MIN_CAPTURE_INTERVAL_MS,
     settleDelayMs = SETTLE_DELAY_MS,
     resize = downscaleDataUrl,
+    canCapture = () => true,
   } = {},
 ) => {
   let cache = null;
@@ -200,6 +201,7 @@ export const createThumbnailStore = (
 
     if (!tab || tab.id == null) return false;
     if (expectedTabId != null && tab.id !== expectedTabId) return false;
+    if (!canCapture(tab.id)) return false;
     if (tab.status === "unloaded" || tab.discarded) return false;
 
     const url = tab.url || tab.pendingUrl || "";

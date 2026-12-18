@@ -4,16 +4,30 @@
     <meta charset="utf-8" />
     <title>Griffin Switch</title>
     <style>
-      html {
+      :root {
+        --bg: #f2f2f0;
         color-scheme: light dark;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141413;
+        }
       }
 
       html,
       body {
+        width: 640px;
+        min-width: 640px;
         margin: 0;
         padding: 0;
         overflow: hidden;
-        background: transparent;
+        background: var(--bg);
+      }
+
+      #app {
+        width: 640px;
+        min-width: 640px;
       }
     </style>
   </head>
